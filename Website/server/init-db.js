@@ -1,6 +1,7 @@
 import 'dotenv/config';
 import mongoose from 'mongoose';
 import { Product, Category, User, Order, AuditLog } from './models.js';
+import { getMongoConnectOptions } from './mongo-config.js';
 
 if (!process.env.MONGODB_URI) {
   console.error('MONGODB_URI is not configured.');
@@ -18,7 +19,10 @@ const starterCategories = [
 ];
 
 try {
-  await mongoose.connect(process.env.MONGODB_URI, { serverSelectionTimeoutMS: 15000 });
+  await mongoose.connect(process.env.MONGODB_URI, {
+    ...getMongoConnectOptions(),
+    serverSelectionTimeoutMS: 15000,
+  });
   await Promise.all(
     [Product, Category, User, Order, AuditLog].map((model) => model.createIndexes()),
   );

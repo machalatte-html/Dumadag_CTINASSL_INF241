@@ -14,6 +14,7 @@ import path from 'node:path';
 import { registerUserRoutes } from './routes/user.routes.js';
 import { registerAdminRoutes } from './routes/admin.routes.js';
 import { Product, Category, User, Order, AuditLog } from './models.js';
+import { getMongoDbName } from './mongo-config.js';
 
 const idSchema = z.string().regex(/^[a-f\d]{24}$/i, 'Invalid identifier');
 const productInput = z
@@ -136,7 +137,11 @@ export function createApp() {
       resave: false,
       saveUninitialized: false,
       store: process.env.MONGODB_URI
-        ? MongoStore.create({ mongoUrl: process.env.MONGODB_URI, ttl: 60 * 60 * 24 * 7 })
+        ? MongoStore.create({
+            mongoUrl: process.env.MONGODB_URI,
+            dbName: getMongoDbName(),
+            ttl: 60 * 60 * 24 * 7,
+          })
         : undefined,
       cookie: {
         httpOnly: true,

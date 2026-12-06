@@ -11,7 +11,7 @@ PCMAX is a light themed PC components storefront built with React, Vite, Express
 ## Local setup
 
 1. Copy `.env.example` to `.env`.
-2. Replace `MONGODB_URI` with the connection string from Atlas and URL-encode special characters in the database username or password. Replace `SESSION_SECRET` with at least 32 random characters. Never commit `.env`.
+2. Replace `MONGODB_URI` with the connection string from Atlas and URL-encode special characters in the database username or password. Set `MONGODB_DB_NAME=pcmax` to select the application database. Replace `SESSION_SECRET` with at least 32 random characters. Never commit `.env`.
 3. Set `CLIENT_ORIGIN=http://localhost:5173`. Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` for your initial administrator setup. The application does not silently create an admin account; see **Create the first administrator** below.
 4. Install dependencies and start both development servers:
 

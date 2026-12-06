@@ -2,113 +2,6 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import './styles.css';
 
-const USD_PHP_RATE = 63.825;
-const pesoPrice = (usd) => Math.round((usd * USD_PHP_RATE) / 50) * 50;
-const demoProducts = [
-  {
-    _id: 'p1',
-    name: 'GeForce RTX 4070 SUPER',
-    brand: 'NVIDIA',
-    category: { name: 'Graphics Cards' },
-    description:
-      'Powerful 1440p gaming, ray tracing, and creator performance in a refined dual-fan design.',
-    price: pesoPrice(599),
-    stock: 8,
-    image:
-      'https://images.unsplash.com/photo-1591488320449-011701bb6704?auto=format&fit=crop&w=900&q=85',
-    featured: true,
-    specs: { Memory: '12GB GDDR6X', Interface: 'PCIe 4.0' },
-  },
-  {
-    _id: 'p2',
-    name: 'Ryzen 7 7800X3D',
-    brand: 'AMD',
-    category: { name: 'Processors' },
-    description: 'A high-performance gaming processor powered by 3D V-Cache technology.',
-    price: pesoPrice(369),
-    stock: 11,
-    image:
-      'https://images.unsplash.com/photo-1555617981-dac3880eac6e?auto=format&fit=crop&w=900&q=85',
-    featured: true,
-    specs: { Cores: '8', Socket: 'AM5' },
-  },
-  {
-    _id: 'p3',
-    name: 'Core i7-14700K',
-    brand: 'Intel',
-    category: { name: 'Processors' },
-    description: 'Versatile desktop processor for gaming, creation, and demanding multitasking.',
-    price: pesoPrice(389),
-    stock: 6,
-    image:
-      'https://images.unsplash.com/photo-1555617981-dac3880eac6e?auto=format&fit=crop&w=900&q=85',
-    specs: { Cores: '20', Socket: 'LGA 1700' },
-  },
-  {
-    _id: 'p4',
-    name: 'Vengeance 32GB DDR5',
-    brand: 'Corsair',
-    category: { name: 'Memory' },
-    description:
-      'Low-latency DDR5 memory kit built for reliable performance and easy installation.',
-    price: pesoPrice(99),
-    stock: 20,
-    image:
-      'https://images.unsplash.com/photo-1562976540-1502c2145186?auto=format&fit=crop&w=900&q=85',
-    specs: { Capacity: '32GB', Speed: '6000MT/s' },
-  },
-  {
-    _id: 'p5',
-    name: '990 PRO 2TB NVMe SSD',
-    brand: 'Samsung',
-    category: { name: 'Storage' },
-    description:
-      'Fast PCIe 4.0 storage with excellent efficiency for large games and creative projects.',
-    price: pesoPrice(169),
-    stock: 14,
-    image:
-      'https://images.unsplash.com/photo-1597872200969-2b65d56bd16b?auto=format&fit=crop&w=900&q=85',
-    specs: { Capacity: '2TB', Interface: 'PCIe 4.0' },
-  },
-  {
-    _id: 'p6',
-    name: 'MAG B650 TOMAHAWK WIFI',
-    brand: 'MSI',
-    category: { name: 'Motherboards' },
-    description:
-      'Feature-rich AM5 motherboard with Wi-Fi 6E, strong power delivery, and room to grow.',
-    price: pesoPrice(219),
-    stock: 5,
-    image:
-      'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=900&q=85',
-    specs: { Socket: 'AM5', Form: 'ATX' },
-  },
-  {
-    _id: 'p7',
-    name: 'RM850e 850W Gold PSU',
-    brand: 'Corsair',
-    category: { name: 'Power Supplies' },
-    description: 'Quiet, fully modular ATX power supply with efficient 80 PLUS Gold performance.',
-    price: pesoPrice(119),
-    stock: 9,
-    image:
-      'https://images.unsplash.com/photo-1587202372775-e229f172b9d7?auto=format&fit=crop&w=900&q=85',
-    specs: { Wattage: '850W', Rating: '80 PLUS Gold' },
-  },
-  {
-    _id: 'p8',
-    name: 'North Mid Tower Case',
-    brand: 'Fractal Design',
-    category: { name: 'Cases' },
-    description:
-      'A modern mid tower with natural materials, smart airflow, and generous building space.',
-    price: pesoPrice(149),
-    stock: 4,
-    image:
-      'https://images.unsplash.com/photo-1587202372634-32705e3bf49c?auto=format&fit=crop&w=900&q=85',
-    specs: { Form: 'ATX', Color: 'Charcoal' },
-  },
-];
 const currency = (n) =>
   new Intl.NumberFormat('en-PH', {
     style: 'currency',
@@ -217,7 +110,7 @@ function Icon({ name, size = 19 }) {
 }
 
 function App() {
-  const [products, setProducts] = useState(demoProducts),
+  const [products, setProducts] = useState([]),
     [categories, setCategories] = useState([
       'All components',
       'Graphics Cards',
@@ -235,6 +128,7 @@ function App() {
     [category, setCategory] = useState('All components'),
     [sort, setSort] = useState('featured'),
     [page, setPage] = useState('shop'),
+    [activeNav, setActiveNav] = useState('shop'),
     [selected, setSelected] = useState(null),
     [modal, setModal] = useState(''),
     [notice, setNotice] = useState(''),
@@ -485,10 +379,11 @@ function App() {
       setNotice(e.message);
     }
   }
-  function navigate(p) {
+  function navigate(p, navTab = p === 'shop' ? 'shop' : '') {
     if (p !== 'detail' && window.location.pathname.startsWith('/products/'))
       window.history.pushState({}, '', '/');
     setPage(p);
+    setActiveNav(navTab);
     setSelected(null);
     setMenu(false);
     if (p === 'orders') loadOrders();
@@ -534,23 +429,35 @@ function App() {
         </a>
         <nav className={menu ? 'nav nav-open' : 'nav'}>
           <a
-            className={page === 'shop' ? 'active' : ''}
+            className={activeNav === 'shop' && page === 'shop' ? 'active' : ''}
             href="#shop"
-            onClick={() => navigate('shop')}
+            onClick={(event) => {
+              event.preventDefault();
+              navigate('shop');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
           >
-            Shop
+            Home
           </a>
           <a
+            className={activeNav === 'components' && page === 'shop' ? 'active' : ''}
             href="#catalog"
             onClick={() => {
               setCategory('All components');
               setScrollToComponents(true);
-              navigate('shop');
+              navigate('shop', 'components');
             }}
           >
             Components
           </a>
-          <a href="#support" onClick={() => setNotice('Our team is here to help with your build.')}>
+          <a
+            className={activeNav === 'support' ? 'active' : ''}
+            href="#support"
+            onClick={() => {
+              setActiveNav('support');
+              setNotice('Our team is here to help with your build.');
+            }}
+          >
             Support
           </a>
         </nav>
@@ -723,10 +630,7 @@ function App() {
                 {visible.map((p, i) => (
                   <article className="product-card" key={p._id}>
                     <button className="product-image" onClick={() => openProduct(p)}>
-                      <img
-                        src={p.image || demoProducts[i % demoProducts.length].image}
-                        alt={p.name}
-                      />
+                      {p.image && <img src={p.image} alt={p.name} />}
                       {(p.featured || i === 0) && <span className="product-tag">PCMAX PICK</span>}
                       <span className="image-arrow">
                         <Icon name="arrow" size={16} />
@@ -834,10 +738,7 @@ function App() {
               {visible.map((p, i) => (
                 <article className="product-card all-product-card" key={p._id}>
                   <button className="product-image" onClick={() => openProduct(p)}>
-                    <img
-                      src={p.image || demoProducts[i % demoProducts.length].image}
-                      alt={p.name}
-                    />
+                    {p.image && <img src={p.image} alt={p.name} />}
                     <span className="image-arrow">
                       <Icon name="arrow" size={16} />
                     </span>
@@ -877,7 +778,11 @@ function App() {
               ← Back to components
             </button>
             <div className="detail-grid">
-              <img className="detail-image" src={selected.image} alt={selected.name} />
+              {selected.image ? (
+                <img className="detail-image" src={selected.image} alt={selected.name} />
+              ) : (
+                <div className="detail-image" role="img" aria-label="No product image available" />
+              )}
               <div>
                 <div className="eyebrow">
                   {selected.brand} · {selected.category?.name || selected.category}
@@ -1247,7 +1152,6 @@ function App() {
         {page === 'admin' && user?.role === 'admin' && (
           <Admin
             api={api}
-            products={products}
             setProducts={setProducts}
             categories={categories}
             categoryIds={categoryIds}
@@ -1458,7 +1362,6 @@ function App() {
 
 function Admin({
   api,
-  products,
   setProducts,
   categories,
   categoryIds,
@@ -1468,14 +1371,19 @@ function Admin({
 }) {
   const [overview, setOverview] = useState(null),
     [tab, setTab] = useState('products'),
+    [adminProducts, setAdminProducts] = useState([]),
     [customers, setCustomers] = useState([]),
     [orders, setOrders] = useState([]),
     [logs, setLogs] = useState([]),
     [show, setShow] = useState(false),
+    [editingProductId, setEditingProductId] = useState(null),
     [form, setForm] = useState({}),
     [specRows, setSpecRows] = useState([{ key: '', value: '' }]),
     [showCategory, setShowCategory] = useState(false);
   useEffect(() => {
+    api('/admin/products')
+      .then((d) => setAdminProducts(d.products || []))
+      .catch((e) => setNotice(e.message));
     api('/admin/overview')
       .then((d) => setOverview(d.overview))
       .catch(() => {});
@@ -1489,9 +1397,18 @@ function Admin({
       .then((d) => setLogs(d.logs || []))
       .catch(() => {});
   }, []);
+  async function refreshProducts() {
+    const [adminData, storefrontData] = await Promise.all([
+      api('/admin/products'),
+      api('/products'),
+    ]);
+    setAdminProducts(adminData.products || []);
+    setProducts(storefrontData.products || []);
+  }
   async function save(e) {
     e.preventDefault();
     try {
+      const productId = editingProductId;
       const p = {
         name: String(form.name || ''),
         category: String(form.category || ''),
@@ -1506,22 +1423,59 @@ function Admin({
             .filter(([key, value]) => key && value),
         ),
       };
-      await api('/admin/products', { method: 'POST', body: JSON.stringify(p) });
-      const d = await api('/admin/products');
-      setProducts(d.products);
+      await api(productId ? `/admin/products/${productId}` : '/admin/products', {
+        method: productId ? 'PUT' : 'POST',
+        body: JSON.stringify(p),
+      });
+      await refreshProducts();
       setShow(false);
+      setEditingProductId(null);
       setForm({});
       setSpecRows([{ key: '', value: '' }]);
-      setNotice('Product created');
+      setNotice(productId ? 'Product updated' : 'Product created');
     } catch (e) {
       setNotice(e.message);
     }
   }
-  async function archive(id) {
+  function editProduct(product) {
+    setEditingProductId(product._id);
+    setForm({
+      name: product.name,
+      category:
+        typeof product.category === 'object' ? product.category?._id : product.category,
+      brand: product.brand,
+      description: product.description,
+      price: product.price,
+      stock: product.stock,
+      image: product.image || '',
+    });
+    const specs = Object.entries(product.specs || {}).map(([key, value]) => ({ key, value }));
+    setSpecRows(specs.length ? specs : [{ key: '', value: '' }]);
+    setShow(true);
+  }
+  async function toggleProductVisibility(product) {
     try {
-      await api(`/admin/products/${id}`, { method: 'DELETE' });
-      setProducts(products.filter((p) => p._id !== id));
-      setNotice('Product archived');
+      const active = product.active === false;
+      await api(`/admin/products/${product._id}`, {
+        method: 'PUT',
+        body: JSON.stringify({ active }),
+      });
+      await refreshProducts();
+      setNotice(active ? 'Product unhidden' : 'Product hidden');
+    } catch (e) {
+      setNotice(e.message);
+    }
+  }
+  async function removeProduct(product) {
+    if (!window.confirm(`Permanently remove "${product.name}"? This cannot be undone.`)) return;
+    try {
+      await api(`/admin/products/${product._id}/permanent`, { method: 'DELETE' });
+      setAdminProducts((current) => current.filter((item) => item._id !== product._id));
+      setProducts((current) => current.filter((item) => item._id !== product._id));
+      setOverview((current) =>
+        current ? { ...current, products: Math.max(0, current.products - 1) } : current,
+      );
+      setNotice('Product permanently removed');
     } catch (e) {
       setNotice(e.message);
     }
@@ -1569,7 +1523,7 @@ function Admin({
       </h1>
       <div className="admin-stats">
         {[
-          ['Products', overview?.products ?? products.length],
+          ['Products', overview?.products ?? adminProducts.length],
           ['Orders', overview?.orders ?? orders.length],
           ['Customers', overview?.customers ?? customers.length],
           ['Revenue', currency(overview?.revenue || 0)],
@@ -1595,6 +1549,7 @@ function Admin({
             }
             onClick={() => {
               setForm({});
+              setEditingProductId(null);
               setSpecRows([{ key: '', value: '' }]);
               setShow(true);
             }}
@@ -1610,16 +1565,39 @@ function Admin({
       </div>
       {tab === 'products' && (
         <div className="admin-table">
-          {products.map((p) => (
-            <div className="admin-row" key={p._id}>
-              <img src={p.image} alt="" />
+          {adminProducts.map((p) => (
+            <div className="admin-row admin-product-row" key={p._id}>
+              {p.image ? (
+                <img src={p.image} alt="" />
+              ) : (
+                <div className="admin-product-image-placeholder" aria-hidden="true" />
+              )}
               <b>{p.name}</b>
               <span>{typeof p.category === 'object' ? p.category?.name : p.category}</span>
               <span>{p.stock} in stock</span>
               <strong>{currency(p.price)}</strong>
-              <button className="text-link" onClick={() => archive(p._id)}>
-                Archive
-              </button>
+              <span className={p.active === false ? 'admin-product-status hidden' : 'admin-product-status'}>
+                {p.active === false ? 'Hidden' : 'Visible'}
+              </span>
+              <div className="admin-product-actions">
+                <button className="text-link" onClick={() => editProduct(p)}>
+                  Edit
+                </button>
+                <button
+                  className="text-link"
+                  aria-label={`${p.active === false ? 'Unhide' : 'Hide'} ${p.name}`}
+                  onClick={() => toggleProductVisibility(p)}
+                >
+                  {p.active === false ? 'Unhide' : 'Hide'}
+                </button>
+                <button
+                  className="text-link admin-product-remove"
+                  aria-label={`Permanently remove ${p.name}`}
+                  onClick={() => removeProduct(p)}
+                >
+                  Remove
+                </button>
+              </div>
             </div>
           ))}
         </div>
@@ -1721,6 +1699,7 @@ function Admin({
           className="modal-backdrop"
           onClick={() => {
             setShow(false);
+            setEditingProductId(null);
             setShowCategory(false);
           }}
         >
@@ -1734,13 +1713,16 @@ function Admin({
               className="modal-close"
               onClick={() => {
                 setShow(false);
+                setEditingProductId(null);
                 setShowCategory(false);
               }}
             >
               ×
             </button>
             <div className="eyebrow">CATALOG MANAGEMENT</div>
-            <h2>{show ? 'Add a product' : 'Add a category'}</h2>
+            <h2>
+              {show ? (editingProductId ? 'Edit product' : 'Add a product') : 'Add a category'}
+            </h2>
             {show ? (
               <>
                 <label>
@@ -1889,7 +1871,7 @@ function Admin({
               </>
             )}
             <button className="button button-blue full-button">
-              {show ? 'Save product' : 'Save category'}
+              {show ? (editingProductId ? 'Save changes' : 'Save product') : 'Save category'}
             </button>
           </form>
         </div>

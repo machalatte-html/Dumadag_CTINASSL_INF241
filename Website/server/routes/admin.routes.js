@@ -60,6 +60,18 @@ export function registerAdminRoutes(app, {
       next(e);
     }
   });
+  app.delete('/api/admin/products/:id/permanent', requireAuth, requireAdmin, async (req, res, next) => {
+    try {
+      if (!idSchema.safeParse(req.params.id).success)
+        return fail(res, 400, 'Invalid product identifier');
+      const product = await Product.findByIdAndDelete(req.params.id);
+      if (!product) return fail(res, 404, 'Product not found');
+      await audit(req, 'product.delete', product._id);
+      res.status(204).end();
+    } catch (e) {
+      next(e);
+    }
+  });
   app.delete('/api/admin/products/:id', requireAuth, requireAdmin, async (req, res, next) => {
     try {
       if (!idSchema.safeParse(req.params.id).success)

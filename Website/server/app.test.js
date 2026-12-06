@@ -7,6 +7,7 @@ vi.mock('./models.js', () => ({
     find: vi.fn(),
     findOne: vi.fn(),
     findByIdAndUpdate: vi.fn(),
+    findByIdAndDelete: vi.fn(),
     create: vi.fn(),
     updateOne: vi.fn(),
     countDocuments: vi.fn(),
@@ -236,6 +237,39 @@ describe('PCMAX API security and core flows', () => {
 
     expect(response.status).toBe(201);
     expect(Product.create).toHaveBeenCalledWith(expect.objectContaining(payload));
+  });
+  it('permanently removes a product for an authenticated administrator', async () => {
+    const adminId = '650000000000000000000005';
+    const productId = '650000000000000000000007';
+    const password = 'correct-horse-battery';
+    User.findOne.mockReturnValue({
+      select: vi.fn().mockResolvedValue({
+        _id: { toString: () => adminId },
+        name: 'Store Admin',
+        email: 'admin@example.com',
+        role: 'admin',
+        password: await bcrypt.hash(password, 4),
+      }),
+    });
+    const agent = request.agent(app);
+    const token = (await agent.get('/api/csrf')).body.token;
+    const login = await agent
+      .post('/api/auth/login')
+      .set('X-CSRF-Token', token)
+      .send({ email: 'admin@example.com', password });
+    expect(login.status).toBe(200);
+
+    Product.findByIdAndDelete.mockResolvedValue({ _id: productId });
+    AuditLog.create.mockResolvedValue({});
+    const response = await agent
+      .delete(`/api/admin/products/${productId}/permanent`)
+      .set('X-CSRF-Token', login.body.csrfToken);
+
+    expect(response.status).toBe(204);
+    expect(Product.findByIdAndDelete).toHaveBeenCalledWith(productId);
+    expect(AuditLog.create).toHaveBeenCalledWith(
+      expect.objectContaining({ action: 'product.delete', target: productId }),
+    );
   });
   it('returns a generic response for unknown API paths', async () => {
     const r = await request(app).get('/api/not-a-route');

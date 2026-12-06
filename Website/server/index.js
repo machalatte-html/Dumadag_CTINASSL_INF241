@@ -1,6 +1,7 @@
 import 'dotenv/config';
 import mongoose from 'mongoose';
 import { createApp } from './app.js';
+import { getMongoConnectOptions } from './mongo-config.js';
 
 const port = Number(process.env.PORT || 4000);
 const app = createApp();
@@ -16,8 +17,11 @@ if (process.env.NODE_ENV !== 'test') {
     process.exit(1);
   } else
     mongoose
-      .connect(process.env.MONGODB_URI)
-      .then(() => app.listen(port, () => console.log(`PCMAX API listening on ${port}`)))
+      .connect(process.env.MONGODB_URI, getMongoConnectOptions())
+      .then(() => {
+        console.log(`Connected to MongoDB database "${mongoose.connection.name}"`);
+        app.listen(port, () => console.log(`PCMAX API listening on ${port}`));
+      })
       .catch((error) => {
         console.error('Database connection failed:', error.message);
         process.exit(1);
